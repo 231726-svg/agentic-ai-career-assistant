@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI-powered career and resume analysis using multi-agent AI with Reflection, Planning, and Tool-Use design patterns." />
+  <title>CareerAI — Agentic Resume & Career Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── ANIMATED BACKGROUND ── -->
+  <div class="bg-gradient" aria-hidden="true">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+  </div>
+
+  <!-- ── HEADER ── -->
+  <header class="header" role="banner">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="16" cy="16" r="14" fill="url(#logoGrad)" />
+            <path d="M10 16l4 4 8-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">Career<span class="logo-accent">AI</span></span>
+      </div>
+      <div class="header-badges">
+        <span class="badge badge-agent">3 Specialist Agents</span>
+        <span class="badge badge-live" id="statusBadge">● Live</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── HERO SECTION ── -->
+  <section class="hero" aria-labelledby="heroHeading">
+    <div class="hero-inner">
+      <div class="hero-tag">
+        <span>✦</span> Powered by Gemini 1.5 Flash + Multi-Agent AI
+      </div>
+      <h1 id="heroHeading" class="hero-title">
+        Your AI Career
+        <span class="gradient-text">Command Center</span>
+      </h1>
+      <p class="hero-subtitle">
+        Three specialist AI agents analyze your resume simultaneously — using Reflection, Planning, and Tool-Use design patterns — to deliver a comprehensive career acceleration plan.
+      </p>
+      <div class="agent-pills" role="list" aria-label="Active agents">
+        <div class="agent-pill pill-reflection" role="listitem">
+          <span class="pill-icon">🔄</span>
+          <span>Reflection Pattern</span>
+          <span class="pill-label">Resume Analyzer</span>
+        </div>
+        <div class="agent-pill pill-planning" role="listitem">
+          <span class="pill-icon">🗺️</span>
+          <span>Planning Pattern</span>
+          <span class="pill-label">Career Advisor</span>
+        </div>
+        <div class="agent-pill pill-tool" role="listitem">
+          <span class="pill-icon">🔧</span>
+          <span>Tool Use Pattern</span>
+          <span class="pill-label">Job Matcher</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main-layout" id="mainContent">
+
+    <!-- ── INPUT PANEL ── -->
+    <section class="panel panel-input" aria-labelledby="inputHeading">
+      <div class="panel-header">
+        <h2 id="inputHeading" class="panel-title">
+          <span class="panel-icon">📄</span>
+          Your Profile
+        </h2>
+        <p class="panel-subtitle">Paste your resume and tell us where you want to go</p>
+      </div>
+
+      <form id="analyzeForm" novalidate>
+        <!-- Resume Text -->
+        <div class="form-group">
+          <label for="resumeText" class="form-label">
+            Resume Text
+            <span class="label-required" aria-label="required">*</span>
+          </label>
+          <div class="textarea-wrapper">
+            <textarea
+              id="resumeText"
+              name="resumeText"
+              class="form-textarea"
+              placeholder="Paste your full resume here...
+
+Example:
+John Doe | john@email.com | LinkedIn: /in/johndoe
+
+EXPERIENCE
+Software Engineer, Acme Corp (2022–Present)
+• Built REST APIs using Python and FastAPI
+• Deployed applications on AWS EC2 and S3
+
+EDUCATION
+B.Sc. Computer Science, University of XYZ (2022)
+
+SKILLS
+Python, JavaScript, React, SQL, Git, Docker"
+              rows="16"
+              aria-required="true"
+              aria-describedby="resumeHint"
+            ></textarea>
+            <div class="char-counter" id="resumeCounter">0 characters</div>
+          </div>
+          <p id="resumeHint" class="form-hint">Minimum 50 characters. Include experience, skills, and education for best results.</p>
+        </div>
+
+        <!-- Career Interest -->
+        <div class="form-group">
+          <label for="careerInterest" class="form-label">
+            Career Interest
+            <span class="label-required" aria-label="required">*</span>
+          </label>
+          <div class="input-wrapper">
+            <input
+              type="text"
+              id="careerInterest"
+              name="careerInterest"
+              class="form-input"
+              placeholder="e.g. AI/ML Engineer, Data Scientist, Full Stack Developer..."
+              aria-required="true"
+              autocomplete="off"
+            />
+            <div class="input-icon" aria-hidden="true">🎯</div>
+          </div>
+          <div class="quick-picks" role="group" aria-label="Quick career picks">
+            <button type="button" class="quick-pick" data-value="AI/ML Engineer">AI/ML Engineer</button>
+            <button type="button" class="quick-pick" data-value="Data Scientist">Data Scientist</button>
+            <button type="button" class="quick-pick" data-value="Full Stack Developer">Full Stack Dev</button>
+            <button type="button" class="quick-pick" data-value="DevOps Engineer">DevOps Engineer</button>
+            <button type="button" class="quick-pick" data-value="Cybersecurity Analyst">Cybersecurity</button>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="error-message" role="alert" aria-live="assertive" hidden>
+          <span class="error-icon">⚠️</span>
+          <span id="errorText"></span>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="analyzeBtn" class="analyze-btn" aria-label="Start AI analysis">
+          <span class="btn-text" id="btnText">
+            <span class="btn-icon">⚡</span>
+            Analyze with AI Agents
+          </span>
+          <span class="btn-loading" id="btnLoading" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            Agents working...
+          </span>
+        </button>
+
+        <!-- Progress Tracker -->
+        <div id="progressTracker" class="progress-tracker" hidden aria-live="polite" aria-label="Analysis progress">
+          <div class="progress-step" id="step1" data-step="1">
+            <div class="step-dot"></div>
+            <span>Resume Analyzer</span>
+            <span class="step-status">Reflecting...</span>
+          </div>
+          <div class="progress-step" id="step2" data-step="2">
+            <div class="step-dot"></div>
+            <span>Career Advisor</span>
+            <span class="step-status">Planning...</span>
+          </div>
+          <div class="progress-step" id="step3" data-step="3">
+            <div class="step-dot"></div>
+            <span>Job Matcher</span>
+            <span class="step-status">Matching...</span>
+          </div>
+          <div class="progress-step" id="step4" data-step="4">
+            <div class="step-dot"></div>
+            <span>Orchestrator</span>
+            <span class="step-status">Synthesizing...</span>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ── RESULTS PANEL ── -->
+    <section class="panel panel-results" aria-labelledby="resultsHeading" aria-live="polite">
+      <div class="panel-header">
+        <h2 id="resultsHeading" class="panel-title">
+          <span class="panel-icon">🤖</span>
+          AI Analysis Results
+        </h2>
+        <div id="processingTime" class="processing-time" hidden></div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state">
+        <div class="empty-animation" aria-hidden="true">
+          <div class="empty-ring ring-1"></div>
+          <div class="empty-ring ring-2"></div>
+          <div class="empty-ring ring-3"></div>
+          <div class="empty-center">🚀</div>
+        </div>
+        <p class="empty-title">Ready to launch</p>
+        <p class="empty-subtitle">Fill in your profile and click Analyze to get your personalized AI career report</p>
+      </div>
+
+      <!-- Results Container -->
+      <div id="resultsContainer" class="results-container" hidden>
+
+        <!-- Agent 1: Resume Analysis -->
+        <article class="result-card card-resume" aria-labelledby="resumeCardTitle">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-badge badge-reflection">Reflection Pattern</div>
+              <h3 id="resumeCardTitle" class="card-title">
+                <span aria-hidden="true">🔄</span> Resume Analyzer
+              </h3>
+            </div>
+            <div class="score-ring" id="scoreRing" aria-label="Resume quality score">
+              <svg viewBox="0 0 60 60" class="score-svg">
+                <circle class="score-bg" cx="30" cy="30" r="24"/>
+                <circle class="score-fill" id="scoreFill" cx="30" cy="30" r="24"/>
+              </svg>
+              <div class="score-value" id="scoreValue">—</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="tag-section">
+              <h4 class="tag-section-title">✅ Identified Skills</h4>
+              <div class="tag-list" id="identifiedSkills"></div>
+            </div>
+            <div class="tag-section">
+              <h4 class="tag-section-title">❌ Missing Skills</h4>
+              <div class="tag-list tag-list-danger" id="missingSkills"></div>
+            </div>
+            <div class="two-col">
+              <div>
+                <h4 class="tag-section-title">💪 Strengths</h4>
+                <ul class="bullet-list" id="strengthsList"></ul>
+              </div>
+              <div>
+                <h4 class="tag-section-title">⚠️ Weaknesses</h4>
+                <ul class="bullet-list bullet-list-warn" id="weaknessesList"></ul>
+              </div>
+            </div>
+            <div class="improvement-section">
+              <h4 class="tag-section-title">💡 Improvement Suggestions</h4>
+              <ol class="numbered-list" id="improvementsList"></ol>
+            </div>
+            <div class="reflection-note" id="reflectionNote" hidden>
+              <span class="reflection-icon">🔍</span>
+              <div>
+                <strong>Agent Reflection Note:</strong>
+                <p id="reflectionText"></p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Agent 2: Career Roadmap -->
+        <article class="result-card card-career" aria-labelledby="careerCardTitle">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-badge badge-planning">Planning Pattern</div>
+              <h3 id="careerCardTitle" class="card-title">
+                <span aria-hidden="true">🗺️</span> Career Advisor
+              </h3>
+            </div>
+            <div class="timeline-badge" id="timelineBadge"></div>
+          </div>
+          <div class="card-body">
+            <div class="roadmap-grid">
+              <div class="roadmap-phase phase-short">
+                <div class="phase-header">
+                  <span class="phase-dot"></span>
+                  <h4>Short Term <small>(0–6 months)</small></h4>
+                </div>
+                <ul class="phase-list" id="shortTermList"></ul>
+              </div>
+              <div class="roadmap-phase phase-mid">
+                <div class="phase-header">
+                  <span class="phase-dot"></span>
+                  <h4>Mid Term <small>(6–18 months)</small></h4>
+                </div>
+                <ul class="phase-list" id="midTermList"></ul>
+              </div>
+              <div class="roadmap-phase phase-long">
+                <div class="phase-header">
+                  <span class="phase-dot"></span>
+                  <h4>Long Term <small>(18+ months)</small></h4>
+                </div>
+                <ul class="phase-list" id="longTermList"></ul>
+              </div>
+            </div>
+            <div class="certs-section">
+              <h4 class="tag-section-title">🏆 Recommended Certifications</h4>
+              <div class="cert-list" id="certsList"></div>
+            </div>
+            <div class="learning-path-section">
+              <h4 class="tag-section-title">📚 Learning Path</h4>
+              <div class="path-steps" id="learningPath"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Agent 3: Job Matches -->
+        <article class="result-card card-jobs" aria-labelledby="jobsCardTitle">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-badge badge-tool">Tool Use Pattern</div>
+              <h3 id="jobsCardTitle" class="card-title">
+                <span aria-hidden="true">🔧</span> Job Matcher
+              </h3>
+            </div>
+            <div class="best-fit-badge" id="bestFitBadge"></div>
+          </div>
+          <div class="card-body">
+            <div class="tools-used" id="toolsUsed"></div>
+            <div class="job-matches-list" id="jobMatchesList"></div>
+            <div class="match-summary" id="matchSummary"></div>
+          </div>
+        </article>
+
+        <!-- Final Recommendation -->
+        <article class="result-card card-final" aria-labelledby="finalCardTitle">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-badge badge-orchestrator">Orchestrator</div>
+              <h3 id="finalCardTitle" class="card-title">
+                <span aria-hidden="true">⚡</span> Final Recommendation
+              </h3>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="final-text" id="finalRecommendation"></div>
+          </div>
+        </article>
+
+      </div><!-- /resultsContainer -->
+    </section>
+
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer" role="contentinfo">
+    <p>
+      Built with <span aria-label="multi-agent AI">🤖 Multi-Agent AI</span> ·
+      Reflection · Planning · Tool Use Patterns ·
+      Powered by <strong>Google Gemini 1.5 Flash</strong>
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

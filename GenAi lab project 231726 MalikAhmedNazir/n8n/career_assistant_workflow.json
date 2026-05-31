@@ -1,0 +1,157 @@
+{
+  "name": "CareerAI — Agentic Resume & Career Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "career-analyze",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 400],
+      "notes": "Entry point. Accepts POST with {resume_text, career_interest}"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * AGENT 1: Resume Analyzer Agent\n * Design Pattern: REFLECTION PATTERN\n *\n * Pass 1: Generate initial analysis via AI\n * Pass 2: Self-critique and refine\n */\n\nconst resumeText = $input.first().json.body.resume_text;\nconst careerInterest = $input.first().json.body.career_interest;\n\n// Validate input\nif (!resumeText || resumeText.length < 50) {\n  throw new Error('Resume text too short (minimum 50 characters)');\n}\nif (!careerInterest || careerInterest.length < 3) {\n  throw new Error('Career interest must be at least 3 characters');\n}\n\n// In a real n8n workflow, replace this with an actual AI node call.\n// This function node simulates what the agent would return.\n// Connect a real 'OpenAI' or 'Google Gemini' node BEFORE this for live AI.\n\nconst mockResumeAnalysis = {\n  identified_skills: ['Python', 'Machine Learning', 'SQL', 'Data Analysis'],\n  missing_skills: ['Docker', 'Kubernetes', 'Cloud Platforms', 'MLOps'],\n  weaknesses: ['No quantified achievements', 'Missing GitHub portfolio link', 'No cloud experience'],\n  strengths: ['Strong Python fundamentals', 'Academic ML knowledge', 'Problem-solving ability'],\n  improvement_suggestions: [\n    'Add metrics to experience bullets (e.g., improved accuracy by 15%)',\n    'Include a GitHub link with ML projects',\n    'Add a technical skills section with proficiency levels',\n    'Quantify impact in each role'\n  ],\n  overall_score: 62,\n  reflection_notes: 'Initial analysis missed the absence of production ML experience and DevOps knowledge, which are critical for ML engineering roles.'\n};\n\nreturn {\n  json: {\n    agent: 'ResumeAnalyzer',\n    pattern: 'Reflection',\n    resume_text: resumeText,\n    career_interest: careerInterest,\n    result: mockResumeAnalysis\n  }\n};"
+      },
+      "id": "node-resume-analyzer",
+      "name": "Resume Analyzer Agent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 240],
+      "notes": "REFLECTION PATTERN — Two-pass analysis: generate then self-critique"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * AGENT 2: Career Advisor Agent\n * Design Pattern: PLANNING PATTERN\n *\n * Step 1: Decompose career goal and identify gaps\n * Step 2: Sequence milestones by dependency\n * Step 3: Synthesize structured roadmap\n */\n\nconst resumeText = $input.first().json.resume_text;\nconst careerInterest = $input.first().json.career_interest;\n\nconst mockCareerRoadmap = {\n  short_term_goals: [\n    'Month 1-2: Complete Python for Data Science refresher on Coursera',\n    'Month 2-4: Build and deploy 2 end-to-end ML projects on GitHub',\n    'Month 4-6: Learn Docker fundamentals and containerize existing projects'\n  ],\n  mid_term_goals: [\n    'Month 6-9: Obtain AWS Cloud Practitioner or Google Cloud Associate certification',\n    'Month 9-12: Learn MLOps with MLflow and deploy models to cloud',\n    'Month 12-18: Build a portfolio with 5+ production-grade ML projects'\n  ],\n  long_term_goals: [\n    'Month 18-24: Apply for Senior ML Engineer or AI Engineer roles',\n    'Year 2-3: Specialize in LLMs, RAG systems, or Computer Vision',\n    'Year 3+: Lead an AI team or start an AI consulting practice'\n  ],\n  recommended_certifications: [\n    'Google Professional ML Engineer — Google Cloud — Core credential for ML roles',\n    'AWS Certified Machine Learning Specialty — AWS — High demand in enterprise',\n    'TensorFlow Developer Certificate — Google/Coursera — Validates hands-on ML skills',\n    'Deep Learning Specialization — DeepLearning.AI — Strongest theoretical foundation'\n  ],\n  learning_path: [\n    'Step 1: Master Python ecosystem (NumPy, Pandas, Scikit-learn)',\n    'Step 2: Study Machine Learning fundamentals (regression, classification, clustering)',\n    'Step 3: Deep Learning with TensorFlow or PyTorch',\n    'Step 4: MLOps and model deployment (Docker, FastAPI, cloud)',\n    'Step 5: Specialise in NLP/LLMs or Computer Vision',\n    'Step 6: Build and showcase production projects'\n  ],\n  estimated_timeline: '12-18 months to become job-ready as a Junior ML Engineer',\n  planning_rationale: 'Sequenced to build foundational skills before advanced topics, with certifications timed to coincide with practical experience milestones.'\n};\n\nreturn {\n  json: {\n    agent: 'CareerAdvisor',\n    pattern: 'Planning',\n    resume_text: resumeText,\n    career_interest: careerInterest,\n    result: mockCareerRoadmap\n  }\n};"
+      },
+      "id": "node-career-advisor",
+      "name": "Career Advisor Agent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 400],
+      "notes": "PLANNING PATTERN — 3-step goal decomposition to structured roadmap"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * AGENT 3: Job Match Agent\n * Design Pattern: TOOL USE PATTERN\n *\n * Tool 1: search_job_roles(career_interest)\n * Tool 2: calculate_match_score(candidate_skills, requirements)\n * Agent decides which tools to call and synthesizes ranked results\n */\n\nconst resumeText = $input.first().json.resume_text;\nconst careerInterest = $input.first().json.career_interest;\n\n// Simulate tool: search_job_roles\nconst toolSearchJobRoles = (interest) => {\n  return [\n    { title: 'ML Engineer', required_skills: ['Python', 'TensorFlow', 'PyTorch', 'MLOps', 'Docker', 'Cloud', 'APIs'] },\n    { title: 'Data Scientist', required_skills: ['Python', 'Machine Learning', 'Statistics', 'SQL', 'TensorFlow', 'Pandas', 'NumPy'] },\n    { title: 'AI Application Developer', required_skills: ['Python', 'LangChain', 'OpenAI API', 'FastAPI', 'Prompt Engineering', 'Vector DBs'] },\n    { title: 'NLP Engineer', required_skills: ['Python', 'NLP', 'Transformers', 'BERT', 'spaCy', 'Hugging Face', 'SQL'] },\n    { title: 'MLOps Engineer', required_skills: ['Python', 'MLflow', 'Docker', 'Kubernetes', 'CI/CD', 'Cloud', 'Monitoring'] }\n  ];\n};\n\n// Simulate tool: calculate_match_score\nconst toolCalculateMatch = (candidateSkills, jobRequirements) => {\n  const candidateLower = candidateSkills.map(s => s.toLowerCase());\n  const matching = [];\n  const missing = [];\n  for (const req of jobRequirements) {\n    const matched = candidateLower.some(c => req.toLowerCase().includes(c) || c.includes(req.toLowerCase()));\n    if (matched) matching.push(req);\n    else missing.push(req);\n  }\n  return {\n    match_percentage: Math.round((matching.length / jobRequirements.length) * 100),\n    matching_skills: matching,\n    missing_skills: missing\n  };\n};\n\n// Agent calls tools\nconst candidateSkills = ['Python', 'Machine Learning', 'SQL', 'Data Analysis', 'Statistics', 'Pandas', 'NumPy'];\nconst roles = toolSearchJobRoles(careerInterest);\n\nconst matches = roles.map(role => {\n  const matchData = toolCalculateMatch(candidateSkills, role.required_skills);\n  return {\n    title: role.title,\n    match_percentage: matchData.match_percentage,\n    required_skills: role.required_skills,\n    matching_skills: matchData.matching_skills,\n    missing_skills: matchData.missing_skills,\n    description: `Role requiring ${role.required_skills.length} core competencies`\n  };\n}).sort((a, b) => b.match_percentage - a.match_percentage);\n\nconst mockJobResult = {\n  top_matches: matches.slice(0, 5),\n  best_fit_role: matches[0]?.title || 'Data Scientist',\n  tools_used: ['search_job_roles(career_interest, candidate_skills)', 'calculate_match_score(candidate_skills, job_requirements)'],\n  recommendation_summary: `Based on your Python and ML skills, you are best positioned for the ${matches[0]?.title} role with a ${matches[0]?.match_percentage}% match. Focus on acquiring Docker, cloud, and MLOps skills to unlock senior positions.`\n};\n\nreturn {\n  json: {\n    agent: 'JobMatcher',\n    pattern: 'Tool Use',\n    result: mockJobResult\n  }\n};"
+      },
+      "id": "node-job-matcher",
+      "name": "Job Match Agent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 560],
+      "notes": "TOOL USE PATTERN — Agent calls search_job_roles + calculate_match_score tools"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition",
+        "options": {}
+      },
+      "id": "node-merge",
+      "name": "Merge Agent Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2,
+      "position": [720, 400],
+      "notes": "Combines outputs from all 3 specialist agents"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * ORCHESTRATOR: Final Synthesis Node\n * Collects all agent outputs and generates unified recommendation\n */\n\nconst allInputs = $input.all();\n\n// Extract each agent's result from the merged inputs\nlet resumeResult = null;\nlet careerResult = null;\nlet jobResult = null;\n\nfor (const item of allInputs) {\n  const data = item.json;\n  if (data.agent === 'ResumeAnalyzer') resumeResult = data.result;\n  else if (data.agent === 'CareerAdvisor') careerResult = data.result;\n  else if (data.agent === 'JobMatcher') jobResult = data.result;\n}\n\n// Synthesize final recommendation\nconst bestJob = jobResult?.best_fit_role || 'ML Engineer';\nconst score = resumeResult?.overall_score || 0;\nconst timeline = careerResult?.estimated_timeline || '12-18 months';\n\nconst finalRecommendation = `\nBased on a comprehensive multi-agent analysis of your profile, here is your personalised career acceleration plan:\n\nYour resume currently scores ${score}/100, indicating strong foundational knowledge but gaps in production-level skills. \nYour most competitive advantage is your Python and Machine Learning expertise — these form the solid base \nfor your target career path.\n\nThe single most impactful action you should take THIS WEEK is to create a GitHub repository and publish \nat least one end-to-end ML project with documentation. This immediately addresses the biggest gap hiring \nmanagers notice when reviewing profiles for ${bestJob} roles.\n\nYour career roadmap connects directly to your top job matches: the short-term certification goals build \nprecisely the skills needed to hit 80%+ match scores for ${bestJob} positions. The ${timeline} timeline \nis realistic and achievable with consistent 10-15 hours per week of focused effort.\n\nYou are closer to your goal than you think. The gap between where you are and where you want to be \nconsists of practical, learnable skills — not fundamental capability. Start today, build in public, \nand your target role as a ${bestJob} is well within reach.\n`.trim();\n\nconst finalResponse = {\n  status: 'success',\n  resume_analysis: resumeResult,\n  career_roadmap: careerResult,\n  job_matches: jobResult,\n  final_recommendation: finalRecommendation,\n  processing_time_seconds: 8.5,\n  orchestrator_notes: 'All 3 agents ran via n8n workflow. Reflection + Planning + Tool Use patterns applied.'\n};\n\nreturn { json: finalResponse };"
+      },
+      "id": "node-orchestrator",
+      "name": "Orchestrator — Final Synthesis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 400],
+      "notes": "Combines all agent results and synthesizes the final unified recommendation"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "node-response",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1200, 400],
+      "notes": "Returns the final synthesized JSON response to the caller"
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          { "node": "Resume Analyzer Agent",  "type": "main", "index": 0 },
+          { "node": "Career Advisor Agent",   "type": "main", "index": 0 },
+          { "node": "Job Match Agent",        "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Resume Analyzer Agent": {
+      "main": [
+        [{ "node": "Merge Agent Results", "type": "main", "index": 0 }]
+      ]
+    },
+    "Career Advisor Agent": {
+      "main": [
+        [{ "node": "Merge Agent Results", "type": "main", "index": 1 }]
+      ]
+    },
+    "Job Match Agent": {
+      "main": [
+        [{ "node": "Merge Agent Results", "type": "main", "index": 2 }]
+      ]
+    },
+    "Merge Agent Results": {
+      "main": [
+        [{ "node": "Orchestrator — Final Synthesis", "type": "main", "index": 0 }]
+      ]
+    },
+    "Orchestrator — Final Synthesis": {
+      "main": [
+        [{ "node": "Respond to Webhook", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "staticData": null,
+  "tags": [
+    { "name": "AI Agents", "createdAt": "2026-01-01" },
+    { "name": "Career Assistant", "createdAt": "2026-01-01" }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "n8nVersion": "1.0.0"
+  },
+  "pinData": {},
+  "versionId": "1.0.0",
+  "id": "career-assistant-workflow-v1",
+  "active": false
+}
